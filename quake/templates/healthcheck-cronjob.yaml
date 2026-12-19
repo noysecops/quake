@@ -1,0 +1,29 @@
+{{- if .Values.healthcheck.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "quake.fullname" . }}-healthcheck
+  namespace: {{ .Release.Namespace}}
+spec:
+  schedule: {{ .Values.healthcheck.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: check
+              image: {{ .Values.healthcheck.image | quote }}
+              command:
+                - curl
+                - -fsS
+                - --max-time
+                - "5"
+                - --retry
+                - "2"
+                - "http://{{ include "quake.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}{{ .Values.healthcheck.path }}"
+{{- end }}
