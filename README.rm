@@ -1,0 +1,6 @@
+Set up a Git repository for Quake app.
+Include all the project code files and the Dockerfile under the nuild and push -> app directory
+github action  runs pylint  on all your python files and builds the Docker image of the application on every push on the non main branches.
+github action that builds and pushes the Docker image of the application to your DockerHub (Given the configured repo secret parameters).
+This should run on every merge of pull requests to the main branch.
+
